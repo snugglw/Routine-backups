@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bode Routine" />
+  <title>Bode's Daily Development Routine & Goal Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth app transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    .check-pop {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .check-pop:active {
+      transform: scale(0.88);
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-925 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top App Bar & Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-925/85 glass-card">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <!-- App Identity & Live Clock -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Bode's Daily Development Routine
+              </h1>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-full bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/20">
+                Mon – Fri
+              </span>
+              <span id="pwa-status-badge" class="px-2 py-0.5 text-[10px] font-mono font-medium rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Offline Ready
+              </span>
+            </div>
+            <p id="live-clock" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+              Loading current time...
+            </p>
+          </div>
+        </div>
+
+        <!-- App Action Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="install-app-btn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/25 transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Install App</span>
+          </button>
+
+          <button id="alerts-toggle-btn" title="Toggle block-transition chime & desktop notification alerts" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+            <span id="alerts-icon">🔔</span>
+            <span id="alerts-label" class="hidden md:inline">Alerts On</span>
+          </button>
+
+          <button id="open-import-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/25 transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+            </svg>
+            <span>+ Import Routine / Code</span>
+          </button>
+
+          <button id="export-btn" title="Copy formatted routine text to clipboard" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span class="hidden sm:inline">Copy Text</span>
+          </button>
+
+          <button id="backup-json-btn" title="Download full JSON backup" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all" aria-label="Download JSON Backup">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </button>
+
+          <label title="Restore from JSON backup file" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer" aria-label="Restore JSON Backup">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15" />
+            </svg>
+            <input id="restore-json-input" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+
+          <button id="theme-toggle" title="Toggle Dark/Light Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all" aria-label="Toggle Theme">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Workspace -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Live Status & Progress Dashboard Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Active Block Card (7 cols on lg) -->
+      <div class="lg:col-span-7 rounded-2xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="active-session-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="active-session-name">Detecting Block...</span>
+            </span>
+            <span id="active-time-window" class="text-xs font-mono text-slate-500 dark:text-slate-400">
+              --:--
+            </span>
+          </div>
+          <h2 id="active-task-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-2">
+            Checking schedule...
+          </h2>
+          <p id="active-task-sub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Stay focused on your current block. Sleep window: 11:00 PM – 6:00 AM.
+          </p>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            Next up: <span id="next-task-label" class="font-medium text-slate-700 dark:text-slate-200">—</span>
+          </div>
+          <button id="complete-active-btn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-sm">
+            Check Off Current
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Ring & Streak Card (5 cols on lg) -->
+      <div class="lg:col-span-5 rounded-2xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4">
+        <div class="space-y-3 flex-1">
+          <div>
+            <p id="progress-scope-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Daily Progress
+            </p>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="progress-fraction" class="text-2xl font-extrabold text-slate-900 dark:text-white">0 / 0</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">tasks done</span>
+            </div>
+          </div>
+
+          <!-- Linear Progress Bar -->
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <!-- Streak & Reset Day -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
+              <span>🔥</span>
+              <span id="streak-count">0 Day Streak</span>
+            </div>
+            <button id="new-day-btn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Reset / New Day</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Circular Percentage Ring -->
+        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+          <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent" class="text-slate-100 dark:text-slate-800" />
+            <circle id="progress-ring-circle" cx="50" cy="50" r="40" stroke="url(#ringGradient)" stroke-width="9" stroke-linecap="round" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="transition-all duration-500" />
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span id="progress-percent-text" class="absolute text-lg font-extrabold text-slate-900 dark:text-white">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs & Quick Add Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/90 p-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm">
+      <!-- Scope Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto" role="tablist">
+        <button data-tab="daily" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm">
+          <span>Daily Routine</span>
+          <span id="badge-daily" class="px-1.5 py-0.5 text-[10px] rounded-md bg-white/20">0/0</span>
+        </button>
+        <button data-tab="weekly" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>Weekly Goals</span>
+          <span id="badge-weekly" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-200/70 dark:bg-slate-800">0/0</span>
+        </button>
+        <button data-tab="monthly" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>Monthly Goals</span>
+          <span id="badge-monthly" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-200/70 dark:bg-slate-800">0/0</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Single Task Trigger & Filter -->
+      <div class="flex items-center gap-2 px-1">
+        <button id="toggle-hide-completed" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all">
+          Hide Completed
+        </button>
+        <button id="open-add-task-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all flex items-center gap-1">
+          <span>+ Add Item</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Inline Add / Edit Task Form (Hidden by default) -->
+    <section id="task-editor-drawer" class="hidden rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-indigo-500/40 shadow-lg space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="editor-title" class="text-sm font-bold text-slate-900 dark:text-white">Add New Routine Item</h3>
+        <button id="close-editor-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="task-editor-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <input type="hidden" id="edit-task-id" value="" />
+        <div class="sm:col-span-5">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Task / Goal Description</label>
+          <input type="text" id="edit-task-label" required placeholder="e.g., Build portfolio API endpoints" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Time Window / Target (Optional)</label>
+          <input type="text" id="edit-task-time" placeholder="e.g., 6:00 – 9:00 AM" class="w-full px-3.5 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="sm:col-span-4">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Category / Session</label>
+          <input type="text" id="edit-task-category" list="category-suggestions" required placeholder="e.g., MORNING SESSION (6:00 AM – 12:00 PM)" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <datalist id="category-suggestions"></datalist>
+        </div>
+        <div class="sm:col-span-12 flex justify-end gap-2 pt-1">
+          <button type="button" id="cancel-editor-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">Save Task</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Main Routine Categories & Checklists Container -->
+    <section id="routine-container" class="space-y-4">
+      <!-- Dynamically populated via JS -->
+    </section>
+
+    <!-- Sleep Block Footer Note (Visible on Daily Tab) -->
+    <footer id="sleep-banner" class="rounded-2xl p-4 bg-slate-900 text-slate-300 dark:bg-slate-900/60 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🌙</span>
+        <div>
+          <span class="font-bold text-white font-mono">11:00 PM – 6:00 AM: Sleep & Recovery</span>
+          <p class="text-slate-400 mt-0.5">Consistent 7-hour rest window to power tomorrow's 6:00 AM deep-work session.</p>
+        </div>
+      </div>
+      <button id="restore-defaults-btn" class="text-slate-400 hover:text-rose-400 underline shrink-0 transition-colors">
+        Restore Original Default Routine
+      </button>
+    </footer>
+  </main>
+
+  <!-- Smart Code / Text Routine Importer Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center font-mono font-bold">
+            &lt;/&gt;
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Code / Plain-Text Routine Importer</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Paste any routine list with headings and time blocks to auto-build tasks.</p>
+          </div>
+        </div>
+        <button id="close-import-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Target Tab</label>
+            <select id="import-target-tab" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="daily">Daily Routine</option>
+              <option value="weekly">Weekly Goals</option>
+              <option value="monthly">Monthly Goals</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Import Mode</label>
+            <select id="import-mode" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="append">Append to existing items</option>
+              <option value="replace">Replace existing items in tab</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Routine Text / Code Input</label>
+            <button type="button" id="load-sample-code-btn" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+              Insert Example Syntax
+            </button>
+          </div>
+          <textarea id="import-textarea" rows="10" placeholder="MORNING WORKOUT&#10;[ ] 6:00 – 6:45 AM: Pushups, pullups & core circuit&#10;[ ] 6:45 – 7:00 AM: Stretching & hydration&#10;&#10;WEEKEND REVIEW&#10;[ ] Clean up GitHub repositories&#10;[ ] Plan next week's sprint" class="w-full p-4 rounded-xl font-mono text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+          <p class="font-semibold text-indigo-600 dark:text-indigo-300">Supported Syntax Tips:</p>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-500 dark:text-slate-400">
+            <li>Lines in <code class="font-mono text-indigo-500">ALL CAPS</code> or ending with <code class="font-mono text-indigo-500">:</code> become collapsible section headers.</li>
+            <li>Lines starting with <code class="font-mono text-indigo-500">[ ]</code>, <code class="font-mono text-indigo-500">[x]</code>, <code class="font-mono text-indigo-500">-</code>, or <code class="font-mono text-indigo-500">*</code> become checkable items.</li>
+            <li>Time ranges like <code class="font-mono text-indigo-500">7:00 – 8:00 AM: Task</code> are automatically separated into time badges.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-end gap-2">
+        <button id="cancel-import-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+          Cancel
+        </button>
+        <button id="run-import-btn" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/25">
+          Build Routine Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces native confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Cancel
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Bode's Daily Development Routine & Goal Tracker (Installable PWA Edition)
+     * Self-contained client-side application with localStorage persistence,
+     * dynamic PWA manifest & service worker registration, Web Audio transition chime,
+     * JSON backup/restore, live schedule block detection, and plain-text parser.
+     */
+
+    const STORAGE_KEY = 'bode_routine_tracker_v1';
+
+    // Default pre-populated state matching Bode's exact schedule
+    const DEFAULT_STATE = {
+      activeTab: 'daily',
+      hideCompleted: false,
+      alertsEnabled: true,
+      streak: 1,
+      lastResetDate: new Date().toDateString(),
+      collapsedCategories: {},
+      tasks: {
+        daily: [
+          // MORNING SESSION (6:00 AM – 12:00 PM)
+          { id: 'd1', category: 'MORNING SESSION (6:00 AM – 12:00 PM)', time: '6:00 – 9:00 AM', startMin: 360, endMin: 540, label: 'Primary portfolio project', checked: false },
+          { id: 'd2', category: 'MORNING SESSION (6:00 AM – 12:00 PM)', time: '9:00 – 9:30 AM', startMin: 540, endMin: 570, label: 'Short break', checked: false },
+          { id: 'd3', category: 'MORNING SESSION (6:00 AM – 12:00 PM)', time: '9:30 AM – 12:00 PM', startMin: 570, endMin: 720, label: 'Continue portfolio development', checked: false },
+
+          // AFTERNOON SESSION (12:00 PM – 5:00 PM)
+          { id: 'd4', category: 'AFTERNOON SESSION (12:00 PM – 5:00 PM)', time: '12:00 – 2:00 PM', startMin: 720, endMin: 840, label: 'Lunch, rest and recreation', checked: false },
+          { id: 'd5', category: 'AFTERNOON SESSION (12:00 PM – 5:00 PM)', time: '2:00 – 4:30 PM', startMin: 840, endMin: 990, label: 'Technical development / secondary task', checked: false },
+          { id: 'd6', category: 'AFTERNOON SESSION (12:00 PM – 5:00 PM)', time: '4:30 – 5:00 PM', startMin: 990, endMin: 1020, label: 'Save work and organise files', checked: false },
+
+          // EVENING SESSION (5:00 PM – 11:00 PM)
+          { id: 'd7', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '5:00 – 7:00 PM', startMin: 1020, endMin: 1140, label: 'Rest and recreation', checked: false },
+          { id: 'd8', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '7:00 – 7:30 PM', startMin: 1140, endMin: 1170, label: 'Keyboard typing practice', checked: false },
+          { id: 'd9', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '7:30 – 8:00 PM', startMin: 1170, endMin: 1200, label: 'Read 10 pages', checked: false },
+          { id: 'd10', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '8:00 – 9:00 PM', startMin: 1200, endMin: 1260, label: 'Light research / professional development', checked: false },
+          { id: 'd11', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '9:00 – 9:30 PM', startMin: 1260, endMin: 1290, label: "Review today's accomplishments", checked: false },
+          { id: 'd12', category: 'EVENING SESSION (5:00 PM – 11:00 PM)', time: '9:30 – 11:00 PM', startMin: 1290, endMin: 1380, label: 'Wind down and prepare for sleep (Sleep 11:00 PM – 6:00 AM)', checked: false },
+
+          // DAILY REMINDERS
+          { id: 'd13', category: 'DAILY REMINDERS', time: 'Daily Habit', label: "Identify tomorrow's most important task", checked: false },
+          { id: 'd14', category: 'DAILY REMINDERS', time: 'Daily Habit', label: 'Record unfinished tasks for rescheduling', checked: false },
+          { id: 'd15', category: 'DAILY REMINDERS', time: 'Daily Habit', label: 'Maintain organised project files', checked: false },
+          { id: 'd16', category: 'DAILY REMINDERS', time: 'All Day', label: 'Avoid unnecessary distractions', checked: false },
+        ],
+        weekly: [
+          { id: 'w1', category: 'WEEKLY DEVELOPMENT TARGETS', time: '5 / 5 Days', label: 'Complete 5/5 weekday morning portfolio deep-work blocks', checked: false },
+          { id: 'w2', category: 'WEEKLY DEVELOPMENT TARGETS', time: 'Friday 4:30 PM', label: 'Weekly code backup & GitHub repository cleanup', checked: false },
+          { id: 'w3', category: 'WEEKLY SKILL & HABIT GOALS', time: '50 Pages', label: 'Read 50 pages this week (10 pages Mon–Fri)', checked: false },
+          { id: 'w4', category: 'WEEKLY SKILL & HABIT GOALS', time: '2.5 Hours', label: 'Complete 5 keyboard typing practice sessions (30 mins each)', checked: false },
+          { id: 'w5', category: 'WEEKLY EXERCISE & WELLNESS', time: '3x / Week', label: 'Complete 3 strength or cardio exercise sessions', checked: false },
+        ],
+        monthly: [
+          { id: 'm1', category: 'MONTHLY PORTFOLIO MILESTONES', time: 'End of Month', label: 'Ship & deploy 1 major portfolio project with live demo', checked: false },
+          { id: 'm2', category: 'MONTHLY PORTFOLIO MILESTONES', time: 'End of Month', label: 'Write 1 technical case study or README documentation overhaul', checked: false },
+          { id: 'm3', category: 'MONTHLY CONSISTENCY TARGETS', time: '20 Sessions', label: 'Complete 20 keyboard typing sessions & benchmark WPM speed', checked: false },
+          { id: 'm4', category: 'MONTHLY CONSISTENCY TARGETS', time: '200 Pages', label: 'Finish 200+ pages of technical or personal growth reading', checked: false },
+          { id: 'm5', category: 'MONTHLY REVIEW', time: 'Last Day', label: 'Monthly skill, project & fitness progress audit', checked: false },
+        ]
+      }
+    };
+
+    // Load or initialize state
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          alertsEnabled: typeof parsed.alertsEnabled === 'boolean' ? parsed.alertsEnabled : true,
+          tasks: {
+            daily: parsed.tasks?.daily || structuredClone(DEFAULT_STATE.tasks.daily),
+            weekly: parsed.tasks?.weekly || structuredClone(DEFAULT_STATE.tasks.weekly),
+            monthly: parsed.tasks?.monthly || structuredClone(DEFAULT_STATE.tasks.monthly),
+          }
+        };
+      } catch (e) {
+        console.error('Failed to load state from localStorage:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let currentActiveTaskId = null;
+    let lastNotifiedTaskId = undefined;
+    let deferredInstallPrompt = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // Toast notification helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-slate-900 dark:bg-emerald-600 text-white border-emerald-500/40'
+        : 'bg-indigo-600 text-white border-indigo-400/40';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Custom Confirmation Dialog helper (no window.confirm)
+    function askConfirmation(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-cancel-btn').onclick = cleanup;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * Gentle Web Audio API chime when a scheduled routine block begins.
+     */
+    function playTransitionChime() {
+      if (!state.alertsEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25]; // C5 -> E5 soft chime
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch (e) {
+        // Audio playback may wait for user gesture; safely ignored
+      }
+    }
+
+    /**
+     * Trigger desktop notification when active block changes (if permitted & enabled).
+     */
+    function triggerBlockNotification(title, body) {
+      if (!state.alertsEnabled) return;
+      playTransitionChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body, silent: true });
+        } catch (e) {
+          // Ignore notification errors in restricted contexts
+        }
+      }
+    }
+
+    function updateAlertsButtonUI() {
+      const icon = document.getElementById('alerts-icon');
+      const label = document.getElementById('alerts-label');
+      if (state.alertsEnabled) {
+        icon.textContent = '🔔';
+        label.textContent = 'Alerts On';
+      } else {
+        icon.textContent = '🔕';
+        label.textContent = 'Alerts Off';
+      }
+    }
+
+    /**
+     * Register a dynamic Web App Manifest and lightweight Service Worker via Blob URLs
+     * so the app can be installed and cached for offline use when served over HTTP/HTTPS.
+     */
+    function setupPwaCapabilities() {
+      try {
+        const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#4f46e5"/><path d="M54 98l26 26 58-58" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+        const manifest = {
+          name: "Bode's Daily Development Routine",
+          short_name: "Bode Routine",
+          description: "Daily, weekly, and monthly routine & goal tracker with live block detection.",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0b1120",
+          theme_color: "#4f46e5",
+          icons: [
+            {
+              src: `data:image/svg+xml,${svgIcon}`,
+              sizes: "192x192",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (e) {
+        // Ignore manifest errors in sandboxed frames
+      }
+
+      // Listen for PWA install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const installBtn = document.getElementById('install-app-btn');
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const installBtn = document.getElementById('install-app-btn');
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('inline-flex');
+        showToast('App installed to your device!');
+      });
+
+      // Register inline Service Worker when running on http/https
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+        const swCode = `
+          const CACHE_NAME = 'bode-routine-cache-v1';
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => cached || fetch(event.request).catch(() => cached))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    }
+
+    /**
+     * Parse a time range string like "6:00 – 9:00 AM" or "9:30 AM – 12:00 PM"
+     * into minutes from midnight { startMin, endMin } for live block detection.
+     */
+    function parseTimeRangeToMinutes(timeStr) {
+      if (!timeStr) return null;
+      const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*[-–—to]+\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+      if (!match) return null;
+
+      let [, h1, m1, mer1, h2, m2, mer2] = match;
+      h1 = parseInt(h1, 10);
+      m1 = parseInt(m1, 10);
+      h2 = parseInt(h2, 10);
+      m2 = parseInt(m2, 10);
+      mer2 = mer2.toUpperCase();
+      mer1 = mer1 ? mer1.toUpperCase() : mer2;
+
+      // Handle transitions like "9:30 – 12:00 PM" where 9:30 is AM and 12:00 is PM
+      if (!match[3] && mer2 === 'PM' && h1 < 12 && (h2 === 12 || h1 > h2)) {
+        mer1 = 'AM';
+      }
+
+      const toMins = (h, m, mer) => {
+        if (mer === 'PM' && h !== 12) h += 12;
+        if (mer === 'AM' && h === 12) h = 0;
+        return h * 60 + m;
+      };
+
+      return {
+        startMin: toMins(h1, m1, mer1),
+        endMin: toMins(h2, m2, mer2)
+      };
+    }
+
+    /**
+     * Update live clock and detect which session/task Bode should be doing right now.
+     */
+    function updateLiveClockAndStatus() {
+      const now = new Date();
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayName = dayNames[now.getDay()];
+      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+
+      const formattedDate = now.toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      const formattedTime = now.toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      document.getElementById('live-clock').textContent = `${formattedDate} • ${formattedTime}`;
+
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const sessionBadge = document.getElementById('active-session-name');
+      const timeWindowEl = document.getElementById('active-time-window');
+      const taskTitleEl = document.getElementById('active-task-title');
+      const taskSubEl = document.getElementById('active-task-sub');
+      const nextTaskEl = document.getElementById('next-task-label');
+      const completeBtn = document.getElementById('complete-active-btn');
+
+      // Check timed daily tasks
+      const timedTasks = state.tasks.daily
+        .map(t => {
+          if (typeof t.startMin === 'number' && typeof t.endMin === 'number') return t;
+          const parsed = parseTimeRangeToMinutes(t.time);
+          return parsed ? { ...t, ...parsed } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.startMin - b.startMin);
+
+      // Sleep window: 11:00 PM (1380) to 6:00 AM (360)
+      if (currentMinutes >= 1380 || currentMinutes < 360) {
+        currentActiveTaskId = null;
+        sessionBadge.textContent = 'SLEEP & RECOVERY WINDOW';
+        timeWindowEl.textContent = '11:00 PM – 6:00 AM';
+        taskTitleEl.textContent = 'Sleep & Recharge (11:00 PM – 6:00 AM)';
+        taskSubEl.textContent = isWeekend
+          ? `It's ${dayName} night — rest well and review weekly goals tomorrow.`
+          : 'Rest up for the 6:00 AM Morning Portfolio Session.';
+        nextTaskEl.textContent = timedTasks[0] ? `${timedTasks[0].time}: ${timedTasks[0].label}` : '6:00 AM Morning Session';
+        completeBtn.classList.add('hidden');
+        lastNotifiedTaskId = null;
+        return;
+      }
+
+      // Find active block during 6:00 AM – 11:00 PM
+      const activeIdx = timedTasks.findIndex(t => currentMinutes >= t.startMin && currentMinutes < t.endMin);
+      if (activeIdx !== -1) {
+        const activeTask = timedTasks[activeIdx];
+        const nextTask = timedTasks[activeIdx + 1];
+        currentActiveTaskId = activeTask.id;
+
+        if (lastNotifiedTaskId !== undefined && lastNotifiedTaskId !== activeTask.id) {
+          triggerBlockNotification(
+            `${activeTask.time} — ${activeTask.label}`,
+            `Session: ${activeTask.category}`
+          );
+        }
+        lastNotifiedTaskId = activeTask.id;
+
+        sessionBadge.textContent = isWeekend ? `${dayName.toUpperCase()} (FLEX MODE)` : activeTask.category;
+        timeWindowEl.textContent = activeTask.time;
+        taskTitleEl.textContent = activeTask.label;
+        taskSubEl.textContent = activeTask.checked
+          ? 'Completed! Great work staying on schedule.'
+          : 'Active time block — stay locked in and avoid unnecessary distractions.';
+        nextTaskEl.textContent = nextTask ? `${nextTask.time} (${nextTask.label})` : '11:00 PM Sleep';
+
+        if (!activeTask.checked) {
+          completeBtn.classList.remove('hidden');
+        } else {
+          completeBtn.classList.add('hidden');
+        }
+      } else {
+        currentActiveTaskId = null;
+        sessionBadge.textContent = isWeekend ? `${dayName.toUpperCase()} SCHEDULE` : 'ACTIVE DAY';
+        timeWindowEl.textContent = '6:00 AM – 11:00 PM';
+        taskTitleEl.textContent = 'Follow your Daily Development Checklist';
+        taskSubEl.textContent = 'Check off completed sessions and daily reminders below.';
+        nextTaskEl.textContent = '11:00 PM – 6:00 AM Sleep';
+        completeBtn.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Render all UI elements: progress rings, tab badges, and grouped task cards.
+     */
+    function renderApp() {
+      const scopes = ['daily', 'weekly', 'monthly'];
+
+      // Update tab button styles & badges
+      scopes.forEach(scope => {
+        const items = state.tasks[scope] || [];
+        const done = items.filter(i => i.checked).length;
+        const badge = document.getElementById(`badge-${scope}`);
+        if (badge) badge.textContent = `${done}/${items.length}`;
+
+        const tabBtn = document.querySelector(`.tab-btn[data-tab="${scope}"]`);
+        if (tabBtn) {
+          if (state.activeTab === scope) {
+            tabBtn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm';
+            if (badge) badge.className = 'px-1.5 py-0.5 text-[10px] rounded-md bg-white/20 text-white';
+          } else {
+            tabBtn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+            if (badge) badge.className = 'px-1.5 py-0.5 text-[10px] rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          }
+        }
+      });
+
+      // Update Hide Completed button label
+      const hideBtn = document.getElementById('toggle-hide-completed');
+      hideBtn.textContent = state.hideCompleted ? 'Show Completed' : 'Hide Completed';
+
+      // Show/Hide Sleep Banner
+      const sleepBanner = document.getElementById('sleep-banner');
+      if (state.activeTab === 'daily') {
+        sleepBanner.classList.remove('hidden');
+      } else {
+        sleepBanner.classList.add('hidden');
+      }
+
+      // Update Progress Dashboard for active tab
+      const activeItems = state.tasks[state.activeTab] || [];
+      const completedCount = activeItems.filter(i => i.checked).length;
+      const totalCount = activeItems.length;
+      const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+      const scopeTitles = {
+        daily: 'Daily Routine Progress',
+        weekly: 'Weekly Goals Progress',
+        monthly: 'Monthly Goals Progress'
+      };
+      document.getElementById('progress-scope-label').textContent = scopeTitles[state.activeTab];
+      document.getElementById('progress-fraction').textContent = `${completedCount} / ${totalCount}`;
+      document.getElementById('progress-percent-text').textContent = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      // SVG Circle circumference = 2 * PI * 40 = 251.2
+      const circumference = 251.2;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
+
+      document.getElementById('streak-count').textContent = `${state.streak} Day Streak`;
+
+      // Group active tab tasks by category preserving insertion order
+      const categoriesMap = new Map();
+      activeItems.forEach(item => {
+        const cat = item.category || 'GENERAL';
+        if (!categoriesMap.has(cat)) categoriesMap.set(cat, []);
+        categoriesMap.get(cat).push(item);
+      });
+
+      // Populate datalist for quick category autocomplete
+      const datalist = document.getElementById('category-suggestions');
+      datalist.innerHTML = Array.from(categoriesMap.keys())
+        .map(c => `<option value="${escapeHtml(c)}"></option>`)
+        .join('');
+
+      const container = document.getElementById('routine-container');
+      if (categoriesMap.size === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl p-10 text-center bg-white dark:bg-slate-900/90 border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No items in this tab yet.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Click "+ Add Item" or "+ Import Routine / Code" to populate your checklist.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      categoriesMap.forEach((items, categoryName) => {
+        const catDone = items.filter(i => i.checked).length;
+        const catTotal = items.length;
+        const isAllDone = catTotal > 0 && catDone === catTotal;
+        const collapseKey = `${state.activeTab}::${categoryName}`;
+        const isCollapsed = !!state.collapsedCategories[collapseKey];
+
+        const visibleItems = state.hideCompleted ? items.filter(i => !i.checked) : items;
+
+        html += `
+          <div class="rounded-2xl bg-white dark:bg-slate-900/90 border ${isAllDone ? 'border-emerald-500/40' : 'border-slate-200/90 dark:border-slate-800'} shadow-sm overflow-hidden transition-all">
+            <!-- Category Header -->
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 cursor-pointer select-none" onclick="toggleCategoryCollapse('${escapeHtml(collapseKey).replace(/'/g, "\\'")}')">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+                <h3 class="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800 dark:text-slate-100 truncate">
+                  ${escapeHtml(categoryName)}
+                </h3>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold ${isAllDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                  ${catDone}/${catTotal}
+                </span>
+              </div>
+            </div>
+
+            <!-- Checklist Items -->
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-100 dark:divide-slate-800/70'}">
+              ${visibleItems.length === 0 ? `
+                <div class="px-5 py-4 text-xs text-slate-400 italic">
+                  All tasks in this section are completed!
+                </div>
+              ` : visibleItems.map(item => {
+                const isCurrentBlock = state.activeTab === 'daily' && item.id === currentActiveTaskId;
+                return `
+                  <div class="group px-4 sm:px-5 py-3.5 flex items-start sm:items-center justify-between gap-3 transition-colors ${isCurrentBlock ? 'bg-indigo-500/[0.06] dark:bg-indigo-500/[0.08]' : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/40'}">
+                    <label class="flex items-start sm:items-center gap-3.5 flex-1 cursor-pointer min-w-0">
+                      <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleTaskCheck('${item.id}')" class="sr-only" />
+                      <span class="check-pop mt-0.5 sm:mt-0 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${item.checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 group-hover:border-indigo-500'}">
+                        ${item.checked ? `
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                          </svg>
+                        ` : ''}
+                      </span>
+
+                      <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0 flex-1">
+                        ${item.time ? `
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-medium shrink-0 w-fit ${isCurrentBlock ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'}">
+                            ${escapeHtml(item.time)}
+                          </span>
+                        ` : ''}
+                        <span class="text-sm font-medium transition-all break-words ${item.checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                          ${escapeHtml(item.label)}
+                        </span>
+                        ${isCurrentBlock ? `
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 w-fit">
+                            Now
+                          </span>
+                        ` : ''}
+                      </div>
+                    </label>
+
+                    <!-- Item Edit & Delete Controls -->
+                    <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                      <button type="button" onclick="openEditTask('${item.id}')" title="Edit item" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-500/10 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                        </svg>
+                      </button>
+                      <button type="button" onclick="deleteTask('${item.id}')" title="Delete item" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Toggle task checkbox
+    window.toggleTaskCheck = function(id) {
+      const list = state.tasks[state.activeTab];
+      const task = list.find(t => t.id === id);
+      if (task) {
+        task.checked = !task.checked;
+        saveState();
+        updateLiveClockAndStatus();
+        renderApp();
+      }
+    };
+
+    // Collapse/expand category card
+    window.toggleCategoryCollapse = function(collapseKey) {
+      state.collapsedCategories[collapseKey] = !state.collapsedCategories[collapseKey];
+      saveState();
+      renderApp();
+    };
+
+    // Delete task
+    window.deleteTask = function(id) {
+      state.tasks[state.activeTab] = state.tasks[state.activeTab].filter(t => t.id !== id);
+      saveState();
+      updateLiveClockAndStatus();
+      renderApp();
+      showToast('Item removed');
+    };
+
+    // Open inline editor for editing an existing task
+    window.openEditTask = function(id) {
+      const task = state.tasks[state.activeTab].find(t => t.id === id);
+      if (!task) return;
+      document.getElementById('editor-title').textContent = 'Edit Routine Item';
+      document.getElementById('edit-task-id').value = task.id;
+      document.getElementById('edit-task-label').value = task.label;
+      document.getElementById('edit-task-time').value = task.time || '';
+      document.getElementById('edit-task-category').value = task.category || '';
+
+      const drawer = document.getElementById('task-editor-drawer');
+      drawer.classList.remove('hidden');
+      document.getElementById('edit-task-label').focus();
+    };
+
+    /**
+     * Smart Plain-Text / Code Routine Parser
+     * Converts pasted text routines into structured task objects.
+     */
+    function parseRoutineText(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const parsedItems = [];
+      let currentCategory = 'IMPORTED ROUTINE';
+
+      lines.forEach((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        // Ignore decorative title lines like "BODE'S DAILY DEVELOPMENT ROUTINE" or "Monday - Friday"
+        if (/^(monday\s*[-–—]\s*friday|monday\s*[-–—]\s*sunday)$/i.test(line)) {
+          return;
+        }
+
+        // Detect checkbox/bullet lines: [ ] ..., [x] ..., - ..., * ..., or lines starting with a timestamp
+        const isCheckboxOrBullet = /^(\[[ xX]?\]|[-*•])\s+/.test(line);
+        const startsWithTime = /^\d{1,2}:\d{2}\s*(AM|PM)?\s*[-–—]/i.test(line);
+
+        if (!isCheckboxOrBullet && !startsWithTime) {
+          // Treat as a Section / Category Header (e.g., "MORNING SESSION (6:00 AM – 12:00 PM)" or "Fitness Goals:")
+          const cleanHeader = line.replace(/:$/, '').trim();
+          if (cleanHeader.length > 0) {
+            currentCategory = cleanHeader;
+          }
+          return;
+        }
+
+        // Strip leading checkbox or bullet
+        const isChecked = /^\[[xX]\]/.test(line);
+        let content = line.replace(/^(\[[ xX]?\]|[-*•])\s*/, '').trim();
+
+        // Extract optional time prefix like "6:00 – 9:00 AM: Primary portfolio project"
+        let timeStr = '';
+        let labelStr = content;
+        const timePrefixMatch = content.match(/^(\d{1,2}:\d{2}\s*(?:AM|PM)?\s*[-–—]\s*\d{1,2}:\d{2}\s*(?:AM|PM))\s*[:\-–—]\s*(.+)$/i);
+        if (timePrefixMatch) {
+          timeStr = timePrefixMatch[1].trim();
+          labelStr = timePrefixMatch[2].trim();
+        }
+
+        const timeMins = parseTimeRangeToMinutes(timeStr);
+
+        parsedItems.push({
+          id: `imp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          category: currentCategory,
+          time: timeStr,
+          ...(timeMins || {}),
+          label: labelStr,
+          checked: isChecked
+        });
+      });
+
+      return parsedItems;
+    }
+
+    // Export current tab routine as formatted plain text to clipboard
+    function exportRoutineToClipboard() {
+      const items = state.tasks[state.activeTab] || [];
+      const categoriesMap = new Map();
+      items.forEach(item => {
+        const cat = item.category || 'GENERAL';
+        if (!categoriesMap.has(cat)) categoriesMap.set(cat, []);
+        categoriesMap.get(cat).push(item);
+      });
+
+      const headerTitle = {
+        daily: "BODE'S DAILY DEVELOPMENT ROUTINE (Monday – Friday)",
+        weekly: "BODE'S WEEKLY GOALS",
+        monthly: "BODE'S MONTHLY MILESTONES"
+      }[state.activeTab];
+
+      let output = `${headerTitle}\n\n`;
+      categoriesMap.forEach((catItems, catName) => {
+        output += `${catName}\n`;
+        catItems.forEach(t => {
+          const box = t.checked ? '[x]' : '[ ]';
+          const timePart = t.time ? `${t.time}: ` : '';
+          output += `${box} ${timePart}${t.label}\n`;
+        });
+        output += '\n';
+      });
+
+      // Use fallback textarea + document.execCommand('copy') for reliable iframe clipboard support
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = output.trim();
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Formatted routine copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically', 'info');
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    // Download full state JSON backup file
+    function downloadJsonBackup() {
+      const payload = {
+        app: 'BodeRoutineTracker',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bode-routine-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    }
+
+    // Restore state from uploaded JSON backup file
+    function handleJsonRestore(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(String(event.target.result));
+          const incoming = parsed.data && parsed.data.tasks ? parsed.data : parsed;
+          if (!incoming || !incoming.tasks || !Array.isArray(incoming.tasks.daily)) {
+            showToast('Invalid routine backup JSON file', 'info');
+            return;
+          }
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...incoming,
+            tasks: {
+              daily: incoming.tasks.daily || [],
+              weekly: incoming.tasks.weekly || [],
+              monthly: incoming.tasks.monthly || []
+            }
+          };
+          saveState();
+          updateAlertsButtonUI();
+          updateLiveClockAndStatus();
+          renderApp();
+          showToast('Routine backup restored!');
+        } catch (err) {
+          showToast('Could not parse JSON backup', 'info');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Event Listeners Setup
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPwaCapabilities();
+      updateAlertsButtonUI();
+
+      // Install PWA button
+      document.getElementById('install-app-btn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('Installing Bode Routine app...');
+        }
+        deferredInstallPrompt = null;
+        document.getElementById('install-app-btn').classList.add('hidden');
+      });
+
+      // Alerts / Notifications toggle
+      document.getElementById('alerts-toggle-btn').addEventListener('click', async () => {
+        if (!state.alertsEnabled) {
+          state.alertsEnabled = true;
+          if ('Notification' in window && Notification.permission === 'default') {
+            try {
+              await Notification.requestPermission();
+            } catch (e) {}
+          }
+          playTransitionChime();
+          showToast('Block transition alerts enabled');
+        } else {
+          state.alertsEnabled = false;
+          showToast('Block transition alerts muted', 'info');
+        }
+        saveState();
+        updateAlertsButtonUI();
+      });
+
+      // JSON backup & restore
+      document.getElementById('backup-json-btn').addEventListener('click', downloadJsonBackup);
+      document.getElementById('restore-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleJsonRestore(file);
+        e.target.value = '';
+      });
+
+      // Theme toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderApp();
+        });
+      });
+
+      // Hide/show completed toggle
+      document.getElementById('toggle-hide-completed').addEventListener('click', () => {
+        state.hideCompleted = !state.hideCompleted;
+        saveState();
+        renderApp();
+      });
+
+      // Check off active block button
+      document.getElementById('complete-active-btn').addEventListener('click', () => {
+        if (currentActiveTaskId) {
+          window.toggleTaskCheck(currentActiveTaskId);
+          showToast('Active block checked off!');
+        }
+      });
+
+      // Reset / New Day button
+      document.getElementById('new-day-btn').addEventListener('click', () => {
+        const dailyDone = state.tasks.daily.filter(t => t.checked).length;
+        const dailyTotal = state.tasks.daily.length;
+        askConfirmation(
+          'Start a New Day?',
+          `You completed ${dailyDone} of ${dailyTotal} daily tasks. This will uncheck all Daily Routine items for a fresh start${dailyDone > 0 ? ' and increment your streak!' : '.'}`,
+          () => {
+            if (dailyDone > 0) {
+              state.streak += 1;
+            }
+            state.tasks.daily.forEach(t => { t.checked = false; });
+            state.lastResetDate = new Date().toDateString();
+            saveState();
+            updateLiveClockAndStatus();
+            renderApp();
+            showToast(dailyDone > 0 ? `New day started! Streak: ${state.streak} days 🔥` : 'Daily checklist reset!');
+          }
+        );
+      });
+
+      // Restore defaults button
+      document.getElementById('restore-defaults-btn').addEventListener('click', () => {
+        askConfirmation(
+          'Restore Original Default Routine?',
+          'This will reset your Daily, Weekly, and Monthly lists back to Bode\'s original default template.',
+          () => {
+            const currentStreak = state.streak;
+            state = structuredClone(DEFAULT_STATE);
+            state.streak = currentStreak;
+            saveState();
+            updateAlertsButtonUI();
+            updateLiveClockAndStatus();
+            renderApp();
+            showToast('Original routine restored');
+          }
+        );
+      });
+
+      // Export plain text button
+      document.getElementById('export-btn').addEventListener('click', exportRoutineToClipboard);
+
+      // Inline Task Editor Drawer
+      const editorDrawer = document.getElementById('task-editor-drawer');
+      document.getElementById('open-add-task-btn').addEventListener('click', () => {
+        document.getElementById('editor-title').textContent = `Add Item to ${state.activeTab.toUpperCase()}`;
+        document.getElementById('edit-task-id').value = '';
+        document.getElementById('edit-task-label').value = '';
+        document.getElementById('edit-task-time').value = '';
+        const existingCats = state.tasks[state.activeTab].map(t => t.category);
+        document.getElementById('edit-task-category').value = existingCats[0] || 'GENERAL';
+        editorDrawer.classList.remove('hidden');
+        document.getElementById('edit-task-label').focus();
+      });
+
+      const closeEditor = () => editorDrawer.classList.add('hidden');
+      document.getElementById('close-editor-btn').addEventListener('click', closeEditor);
+      document.getElementById('cancel-editor-btn').addEventListener('click', closeEditor);
+
+      document.getElementById('task-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-task-id').value;
+        const label = document.getElementById('edit-task-label').value.trim();
+        const time = document.getElementById('edit-task-time').value.trim();
+        const category = document.getElementById('edit-task-category').value.trim().toUpperCase() || 'GENERAL';
+        if (!label) return;
+
+        const timeMins = parseTimeRangeToMinutes(time);
+
+        if (id) {
+          const task = state.tasks[state.activeTab].find(t => t.id === id);
+          if (task) {
+            task.label = label;
+            task.time = time;
+            task.category = category;
+            if (timeMins) {
+              task.startMin = timeMins.startMin;
+              task.endMin = timeMins.endMin;
+            } else {
+              delete task.startMin;
+              delete task.endMin;
+            }
+          }
+          showToast('Item updated');
+        } else {
+          state.tasks[state.activeTab].push({
+            id: `task_${Date.now()}`,
+            category,
+            time,
+            ...(timeMins || {}),
+            label,
+            checked: false
+          });
+          showToast('New item added');
+        }
+
+        saveState();
+        closeEditor();
+        updateLiveClockAndStatus();
+        renderApp();
+      });
+
+      // Import Routine / Code Modal
+      const importModal = document.getElementById('import-modal');
+      const openImport = () => {
+        document.getElementById('import-target-tab').value = state.activeTab;
+        importModal.classList.remove('hidden');
+        importModal.classList.add('flex');
+        document.getElementById('import-textarea').focus();
+      };
+      const closeImport = () => {
+        importModal.classList.add('hidden');
+        importModal.classList.remove('flex');
+      };
+
+      document.getElementById('open-import-btn').addEventListener('click', openImport);
+      document.getElementById('close-import-modal').addEventListener('click', closeImport);
+      document.getElementById('cancel-import-btn').addEventListener('click', closeImport);
+
+      document.getElementById('load-sample-code-btn').addEventListener('click', () => {
+        document.getElementById('import-textarea').value = `MORNING EXERCISE & WARMUP
+[ ] 5:30 – 6:00 AM: 50 pushups, squats & mobility stretch
+
+DEEP WORK ADDITIONS
+[ ] 10:30 – 11:00 AM: Code review & unit testing
+[ ] 3:30 – 4:00 PM: Algorithm practice problem`;
+      });
+
+      document.getElementById('run-import-btn').addEventListener('click', () => {
+        const rawText = document.getElementById('import-textarea').value;
+        const targetTab = document.getElementById('import-target-tab').value;
+        const mode = document.getElementById('import-mode').value;
+
+        const parsedItems = parseRoutineText(rawText);
+        if (parsedItems.length === 0) {
+          showToast('No valid checklist items found in text', 'info');
+          return;
+        }
+
+        if (mode === 'replace') {
+          state.tasks[targetTab] = parsedItems;
+        } else {
+          state.tasks[targetTab] = [...state.tasks[targetTab], ...parsedItems];
+        }
+
+        state.activeTab = targetTab;
+        saveState();
+        document.getElementById('import-textarea').value = '';
+        closeImport();
+        updateLiveClockAndStatus();
+        renderApp();
+        showToast(`Built ${parsedItems.length} routine items into ${targetTab.toUpperCase()}!`);
+      });
+
+      // Initial render & start live clock tick
+      updateLiveClockAndStatus();
+      renderApp();
+      setInterval(() => {
+        updateLiveClockAndStatus();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
